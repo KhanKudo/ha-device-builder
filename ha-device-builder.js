@@ -145,7 +145,7 @@ const yaml = require('js-yaml')
 const device = yaml.load(fs.readFileSync(haDeviceFilePath, 'utf8'))
 
 function toCodeName(name) {
-  return name.toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9-]/g, '')
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
 }
 
 //TODO ----- add handlers -----
@@ -423,7 +423,7 @@ device.features.forEach((feature, index) => {
   const haMqtt = haMqttJsonFeatures[index]
 
   haMqtt.has_entity_name = true
-  feature.unique_id ??= feature.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+  feature.unique_id ??= toCodeName(device.name) + '_' + toCodeName(feature.name)
 
   haMqtt['~'] = `${discoveryPrefix}/${feature.class}/${feature.unique_id}`
   haMqtt.name = feature.name
